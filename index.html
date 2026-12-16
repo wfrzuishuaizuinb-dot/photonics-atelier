@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Photonics Atelier · 硅光仿真与版图丛书</title>
+<style>
+  :root{
+    --ed-bg:#f7f6f3; --ed-paper:#ffffff; --ed-off:#efede7;
+    --ed-ink:#111111; --ed-ink2:#3a3a38; --ed-muted:#7a7972; --ed-hair:#e3e1da;
+    --ed-accent:#1e352b; --ed-warn:#9c3e26; --ed-blue:#2b4a7d; --ed-purple:#6b4f7a;
+    --ed-serif:"Bodoni MT","Didot","Noto Serif SC","Songti SC","Source Han Serif SC","STSong",Georgia,"Times New Roman",serif;
+    --ed-sans:"Helvetica Neue",Helvetica,Arial,"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --ed-mono:"Cascadia Mono","SFMono-Regular",Consolas,Menlo,monospace;
+  }
+  html[data-theme="dark"]{
+    --ed-bg:#0d0d0c; --ed-paper:#141413; --ed-off:#1c1c19;
+    --ed-ink:#f2f1ed; --ed-ink2:#c7c6c0; --ed-muted:#8f8e88; --ed-hair:#2b2b27;
+    --ed-accent:#90b5a4; --ed-warn:#d97559; --ed-blue:#82a4da; --ed-purple:#b99dc9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:78px}
+  body{margin:0;background:var(--ed-bg);color:var(--ed-ink);font-family:var(--ed-sans);
+    font-size:14px;line-height:1.8;letter-spacing:.01em;-webkit-font-smoothing:antialiased;font-synthesis:none}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--ed-ink);color:var(--ed-paper)}
+
+  .top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:20px;
+    height:58px;padding:0 clamp(18px,4vw,56px);
+    background:color-mix(in srgb,var(--ed-paper) 92%,transparent);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--ed-hair)}
+  .brand{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+  .brand-mark{width:28px;height:28px;display:grid;place-items:center;background:var(--ed-ink);color:var(--ed-paper);
+    font-family:var(--ed-serif);font-size:15px}
+  .wordmark{font-family:var(--ed-serif);font-size:14px;letter-spacing:.18em;text-transform:uppercase}
+  .wordmark span{font-family:var(--ed-sans);font-size:10px;letter-spacing:.2em;color:var(--ed-muted);margin-left:10px}
+  .topnav{display:flex;align-items:center;gap:clamp(14px,2.4vw,30px)}
+  .topnav a{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ed-muted);
+    padding-bottom:3px;border-bottom:1px solid transparent;white-space:nowrap}
+  .topnav a:hover{color:var(--ed-ink);border-bottom-color:var(--ed-ink)}
+  .pill{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ed-ink);
+    border:1px solid var(--ed-hair);padding:5px 10px;background:var(--ed-paper);white-space:nowrap}
+  .tbtn{background:transparent;border:1px solid var(--ed-hair);color:var(--ed-ink);font:inherit;
+    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;cursor:pointer;white-space:nowrap}
+  .tbtn:hover{border-color:var(--ed-ink);background:var(--ed-off)}
+  @media(max-width:820px){.topnav a,.wordmark span{display:none}}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
+
+  .hero{padding:clamp(44px,7vw,86px) 0 clamp(32px,5vw,56px);border-bottom:1px solid var(--ed-hair)}
+  .eyebrow{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--ed-muted);margin-bottom:16px}
+  .hero h1{font-family:var(--ed-serif);font-weight:400;font-size:clamp(32px,5.2vw,66px);
+    line-height:1.08;letter-spacing:-.02em;margin:0;max-width:17ch}
+  .hero-lead{margin:22px 0 0;max-width:60ch;font-size:15px;line-height:1.9;color:var(--ed-ink2)}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--ed-hair);
+    border:1px solid var(--ed-hair);margin-top:clamp(28px,4vw,44px)}
+  @media(max-width:760px){.kpi-strip{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--ed-paper);padding:20px 22px}
+  .kpi b{display:block;font-family:var(--ed-serif);font-size:28px;font-weight:400;color:var(--ed-ink);line-height:1.1}
+  .kpi span{display:block;margin-top:6px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ed-muted)}
+
+  .sect-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+    padding:clamp(44px,6vw,76px) 0 18px}
+  .sect-head h2{font-family:var(--ed-serif);font-weight:400;font-size:clamp(22px,2.5vw,30px);margin:0}
+  .sect-head span{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ed-muted)}
+
+  .flow-plate{border-top:1px solid var(--ed-ink);border-bottom:1px solid var(--ed-hair);
+    background:var(--ed-paper);padding:24px clamp(14px,2.5vw,28px)}
+  .flow-plate svg{width:100%;height:auto;display:block}
+  .flow-plate a:hover rect{stroke:var(--ed-ink)!important;stroke-width:1.8}
+  .flow-cap{margin-top:14px;padding-top:12px;border-top:1px solid var(--ed-hair);
+    font-size:11.5px;color:var(--ed-muted);line-height:1.7}
+  .flow-cap b{color:var(--ed-ink2);font-weight:500}
+
+  .vol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:transparent}
+  @media(max-width:980px){.vol-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.vol-grid{grid-template-columns:1fr}}
+  .vol-card{display:flex;flex-direction:column;background:var(--ed-paper);outline:1px solid var(--ed-hair);
+    padding:clamp(24px,2.6vw,34px);transition:background .2s ease,outline-color .2s ease}
+  .vol-card:hover{background:var(--ed-off);outline-color:var(--ed-ink);position:relative;z-index:2}
+  .vol-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .vol-no{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ed-muted)}
+  .vol-stat{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ed-accent);font-weight:600}
+  .vol-title{font-family:var(--ed-serif);font-size:23px;font-weight:500;line-height:1.25;margin:14px 0 8px}
+  .vol-sub{font-size:13px;color:var(--ed-ink2);line-height:1.75;margin:0 0 18px}
+  .vol-meta{font-size:11px;color:var(--ed-muted);margin-top:auto;padding-top:14px;border-top:1px solid var(--ed-hair)}
+  .vol-bar{height:2px;background:var(--ed-hair);margin:14px 0 12px}
+  .vol-bar i{display:block;height:100%;background:var(--ed-ink);transition:width .3s ease}
+  .vol-cta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--ed-ink);font-weight:500}
+
+  .tbl-wrap{overflow-x:auto;border-top:1px solid var(--ed-ink);border-bottom:1px solid var(--ed-hair);background:var(--ed-paper)}
+  table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+  th{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ed-muted);
+    background:var(--ed-off);padding:14px 16px;border-bottom:1px solid var(--ed-ink);font-weight:500}
+  td{padding:16px;border-bottom:1px solid var(--ed-hair);color:var(--ed-ink2);vertical-align:top;line-height:1.7}
+  tr:last-child td{border-bottom:0}
+  td b{color:var(--ed-ink);font-weight:500}
+  .spd{width:92px;height:3px;background:var(--ed-hair);margin-top:8px}
+  .spd i{display:block;height:100%;background:var(--ed-accent)}
+  .spd.slow i{background:var(--ed-warn)}
+
+  footer{margin-top:clamp(56px,7vw,90px);border-top:1px solid var(--ed-hair);padding:34px 0 56px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--ed-muted);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">Φ</span>
+    <span class="wordmark">Photonics Atelier<span>硅光仿真与版图丛书</span></span>
+  </a>
+  <nav class="topnav" aria-label="丛书导航">
+    <a href="#workflow">设计流</a>
+    <a href="#volumes">五册教程</a>
+    <a href="#matrix">求解器选型</a>
+    <span class="pill" id="total-progress">0 / 120 讲</span>
+    <button type="button" class="tbtn" id="themeBtn">深色</button>
+  </nav>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div class="eyebrow">Silicon Photonics · EDA &amp; Lumerical 2025 R2 · Five-Volume Suite</div>
+    <h1>从第一条波导版图，到全链硅光仿真</h1>
+    <p class="hero-lead">五册离线中文教程，覆盖从版图绘制到光路仿真的常用流程：先用 KLayout / gdsfactory 画图并做 DRC 检查，再用 MODE / EME / FDTD 算模场和 S 参数，最后导入 INTERCONNECT 做系统级联与眼图分析。</p>
+    <div class="kpi-strip">
+      <div class="kpi"><b>5 册</b><span>版图 · 模场 · 传输 · 全波 · 光路</span></div>
+      <div class="kpi"><b>120 讲</b><span>统一排版 · 本地自动存进度</span></div>
+      <div class="kpi"><b>171 张</b><span>实机软件截图与热点导览</span></div>
+      <div class="kpi"><b>100%</b><span>配套工程包可直接下载打开</span></div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <div class="sect-head">
+      <h2>工程全链路流转（点击任意环节直达对应教程）</h2>
+      <span>Data Handoff · GDS → S-Matrix → System</span>
+    </div>
+    <div class="flow-plate">
+      <svg viewBox="0 0 920 250" role="img" aria-label="硅光版图与仿真五工具协同流转图">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--ed-muted)"/>
+          </marker>
+        </defs>
+        <text x="16" y="22" font-size="11" style="fill:var(--ed-muted)">常用设计顺序：版图与代工规则检查 → 截面模场 → 器件 S 参数（EME / FDTD 按器件选其一）→ 系统级光路与眼图</text>
+
+        <!-- 01 KLayout -->
+        <a href="01-KLayout-光子芯片版图教程.html">
+          <rect x="16" y="72" width="166" height="106" style="fill:var(--ed-off);stroke:var(--ed-hair)"/>
+          <text x="30" y="96" font-size="10" style="fill:var(--ed-muted)">01 · 版图物理层</text>
+          <text x="30" y="120" font-size="14" style="fill:var(--ed-ink)" font-weight="600">KLayout</text>
+          <text x="30" y="140" font-size="10.5" style="fill:var(--ed-ink2)">gdsfactory + DRC</text>
+          <text x="30" y="162" font-size="10" style="fill:var(--ed-accent)">点击进入教程 →</text>
+        </a>
+
+        <line x1="182" y1="125" x2="226" y2="125" style="stroke:var(--ed-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+        <text x="204" y="114" font-size="9.5" text-anchor="middle" style="fill:var(--ed-muted)">.gds</text>
+
+        <!-- 03 MODE -->
+        <a href="03-MODE-2025-R2-中文教程.html">
+          <rect x="232" y="72" width="166" height="106" style="fill:var(--ed-off);stroke:var(--ed-hair)"/>
+          <text x="246" y="96" font-size="10" style="fill:var(--ed-muted)">03 · 2D 截面求解</text>
+          <text x="246" y="120" font-size="14" style="fill:var(--ed-ink)" font-weight="600">MODE · FDE</text>
+          <text x="246" y="140" font-size="10.5" style="fill:var(--ed-ink2)">模场 · n_eff · 色散</text>
+          <text x="246" y="162" font-size="10" style="fill:var(--ed-accent)">点击进入教程 →</text>
+        </a>
+
+        <!-- Branch arrows to EME & FDTD -->
+        <path d="M398,110 L446,72" fill="none" style="stroke:var(--ed-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+        <path d="M398,140 L446,178" fill="none" style="stroke:var(--ed-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+        <text x="424" y="80" font-size="9" text-anchor="middle" style="fill:var(--ed-muted)">截面模式</text>
+
+        <!-- 04 EME -->
+        <a href="04-EME-2025-R2-中文教程.html">
+          <rect x="452" y="34" width="194" height="84" style="fill:var(--ed-off);stroke:var(--ed-hair)"/>
+          <text x="466" y="56" font-size="10" style="fill:var(--ed-muted)">04 · 长器件 / Taper / MMI</text>
+          <text x="466" y="78" font-size="13.5" style="fill:var(--ed-ink)" font-weight="600">EME 本征模展开</text>
+          <text x="466" y="102" font-size="10" style="fill:var(--ed-accent)">高速扫描长度 S 矩阵 →</text>
+        </a>
+
+        <!-- 05 FDTD -->
+        <a href="05-FDTD-2025-R2-中文教程.html">
+          <rect x="452" y="136" width="194" height="84" style="fill:var(--ed-off);stroke:var(--ed-hair)"/>
+          <text x="466" y="158" font-size="10" style="fill:var(--ed-muted)">05 · 3D 强反射 / 弯曲 / 光栅</text>
+          <text x="466" y="180" font-size="13.5" style="fill:var(--ed-ink)" font-weight="600">FDTD 全波时域</text>
+          <text x="466" y="204" font-size="10" style="fill:var(--ed-accent)">宽带脉冲 S 矩阵 →</text>
+        </a>
+
+        <!-- Merge arrows to INTERCONNECT -->
+        <path d="M646,76 L700,112" fill="none" style="stroke:var(--ed-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+        <path d="M646,178 L700,138" fill="none" style="stroke:var(--ed-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+        <text x="676" y="128" font-size="9.5" text-anchor="middle" style="fill:var(--ed-muted)">.dat</text>
+
+        <!-- 02 INTERCONNECT -->
+        <a href="02-INTERCONNECT-2025-R2-中文教程.html">
+          <rect x="706" y="72" width="198" height="106" style="fill:var(--ed-paper);stroke:var(--ed-ink)" stroke-width="1.4"/>
+          <text x="720" y="96" font-size="10" style="fill:var(--ed-muted)">02 · 系统电路与眼图</text>
+          <text x="720" y="120" font-size="14" style="fill:var(--ed-ink)" font-weight="600">INTERCONNECT</text>
+          <text x="720" y="140" font-size="10.5" style="fill:var(--ed-ink2)">紧凑模型 · ONA · 时域眼图</text>
+          <text x="720" y="162" font-size="10" style="fill:var(--ed-accent)">点击进入教程 →</text>
+        </a>
+
+        <text x="16" y="240" font-size="10.5" style="fill:var(--ed-muted)">注：在 01–05 任一教程页面右上角点「丛书 ▾」，都可随时回到本总览页或横向切换其他分册。</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="volumes">
+    <div class="sect-head">
+      <h2>五册丛书与实时学习进度</h2>
+      <span>Volumes 01 — 05 · LocalStorage Synced</span>
+    </div>
+    <div class="vol-grid" id="vol-grid"></div>
+  </section>
+
+  <section id="matrix">
+    <div class="sect-head">
+      <h2>什么时候该用哪款工具？</h2>
+      <span>Solver Selection Reference</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:16%">工具 / 分册</th>
+            <th style="width:14%">物理维度</th>
+            <th style="width:15%">计算速度</th>
+            <th style="width:27%">典型适用器件与场景</th>
+            <th style="width:16%">核心输入 / 输出</th>
+            <th style="width:12%">建议顺序</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>01 · KLayout</b></td>
+            <td>2D 多层版图</td>
+            <td>即时交互<div class="spd"><i style="width:98%"></i></div></td>
+            <td>直波导、微环阵列、MMOC 模式转换器布线、流片前 DRC 规则检查</td>
+            <td>Python/gdsfactory → <code>.gds</code></td>
+            <td>第 1 站（必学）</td>
+          </tr>
+          <tr>
+            <td><b>03 · MODE (FDE)</b></td>
+            <td>2D 横截面</td>
+            <td>秒级求解<div class="spd"><i style="width:90%"></i></div></td>
+            <td>波导单模条件、高阶模式（TE0–TE4）有效折射率、群折射率与模式追踪</td>
+            <td>截面尺寸 → <code>n_eff / n_g</code></td>
+            <td>第 2 站</td>
+          </tr>
+          <tr>
+            <td><b>04 · EME</b></td>
+            <td>3D 沿轴双向</td>
+            <td>秒–分钟级<div class="spd"><i style="width:72%"></i></div></td>
+            <td>长绝热 Taper、MMI、定向耦合器，以及 <b>SWG / 模式转换器（MMOC）长度扫描</b></td>
+            <td>离散分段模式 → <code>S 参数</code></td>
+            <td>第 3 站（长器件）</td>
+          </tr>
+          <tr>
+            <td><b>05 · FDTD</b></td>
+            <td>3D 全波时域</td>
+            <td>分钟–小时级<div class="spd slow"><i style="width:28%"></i></div></td>
+            <td>小半径弯曲、光栅耦合器、强背向反射结构、最终宽带收敛复核</td>
+            <td>3D 网格 + 脉冲 → <code>宽带 S</code></td>
+            <td>第 4 站（全波验）</td>
+          </tr>
+          <tr>
+            <td><b>02 · INTERCONNECT</b></td>
+            <td>系统电路级</td>
+            <td>毫秒–秒级<div class="spd"><i style="width:88%"></i></div></td>
+            <td>MZI、微环滤波光谱、多通道波分复用与高速 PAM4 时域眼图链路</td>
+            <td><code>.dat</code> 紧凑模型 → <code>眼图/BER</code></td>
+            <td>第 5 站（系统级）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Photonics Atelier · 硅光仿真与版图丛书总览</span>
+    <span>进度汇总读取自同一浏览器本地存储 · 五册均已统一为深/浅色杂志排版</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const TKEY = 'ed-tutorial-theme';
+  const themeBtn = document.getElementById('themeBtn');
+  try {
+    const saved = localStorage.getItem(TKEY);
+    if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+  function syncTheme() {
+    themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '浅色' : '深色';
+  }
+  syncTheme();
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(TKEY, next); } catch (e) {}
+    syncTheme();
+  });
+
+  function readJSON(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function countInterconnect() {
+    const obj = readJSON('interconnect-2025r2-progress', {});
+    const ids = new Set();
+    Object.keys(obj || {}).forEach(k => {
+      if (!obj[k]) return;
+      const m = k.match(/^lesson-([^-]+)-/);
+      if (m) ids.add(m[1]);
+    });
+    return Math.min(24, ids.size);
+  }
+
+  const VOLUMES = [
+    {
+      no: 'VOL. 01',
+      title: 'KLayout · 光子芯片版图',
+      file: '01-KLayout-光子芯片版图教程.html',
+      sub: '24 节版图课程 + 交互波导实验室：从 KLayout 界面操作、Python / gdsfactory 参数化画图到自动布线与 DRC 规则检查。',
+      meta: '24 讲 · 26 张实机图 · 版图实验室',
+      done: () => {
+        const d = readJSON('layout-workshop-v1', {});
+        return Array.isArray(d.done) ? Math.min(24, d.done.length) : 0;
+      },
+      total: 24
+    },
+    {
+      no: 'VOL. 02',
+      title: 'INTERCONNECT · 光路仿真',
+      file: '02-INTERCONNECT-2025-R2-中文教程.html',
+      sub: '24 节电路仿真课 + 4 个实际工程：波导损耗、MZI 干涉、微环滤波与时域高速光电眼图链路。',
+      meta: '24 讲 · 4 套 .icp/.zip 工程包',
+      done: countInterconnect,
+      total: 24
+    },
+    {
+      no: 'VOL. 03',
+      title: 'MODE · 模场与模式追踪',
+      file: '03-MODE-2025-R2-中文教程.html',
+      sub: '24 节 FDE 与模式跟踪教程：弄清布局/分析双状态、材料拟合、高阶模追踪及与 EME 的衔接。',
+      meta: '24 讲 · 63 张截图 · 3 套 .lms 工程',
+      done: () => {
+        const d = readJSON('mode-academy-zh-v1', {});
+        return d && d.done ? Math.min(24, Object.values(d.done).filter(Boolean).length) : 0;
+      },
+      total: 24
+    },
+    {
+      no: 'VOL. 04',
+      title: 'EME · 本征模展开',
+      file: '04-EME-2025-R2-中文教程.html',
+      sub: '24 节 EME 专精教程：端口选模、Cell 分段、收敛判断，以及长 Taper / 定向耦合器的快速扫描。',
+      meta: '24 讲 · 28 张截图 · 3 套实战工程',
+      done: () => {
+        const d = readJSON('eme-academy-2025r2-progress', {});
+        return Array.isArray(d.complete) ? Math.min(24, d.complete.length) : 0;
+      },
+      total: 24
+    },
+    {
+      no: 'VOL. 05',
+      title: 'FDTD · 三维全波时域',
+      file: '05-FDTD-2025-R2-中文教程.html',
+      sub: '24 节三维全波求解教程：Yee 网格、PML 边界、模式展开监视器与直波导/弯曲/模式转换器完整项目。',
+      meta: '24 讲 · 34 张图 · 3 套全波工程',
+      done: () => {
+        const arr = readJSON('fdtd-academy-zh.completed.v1', []);
+        return Array.isArray(arr) ? Math.min(24, arr.length) : 0;
+      },
+      total: 24
+    }
+  ];
+
+  function renderGrid() {
+    let sumDone = 0;
+    let sumTotal = 0;
+    const html = VOLUMES.map(v => {
+      const done = v.done();
+      sumDone += done;
+      sumTotal += v.total;
+      const pct = Math.round((done / v.total) * 100);
+      return '<a class="vol-card" href="' + v.file + '">' +
+        '<div class="vol-top"><span class="vol-no">' + v.no + '</span><span class="vol-stat">' + done + ' / ' + v.total + ' 讲</span></div>' +
+        '<div class="vol-title">' + v.title + '</div>' +
+        '<p class="vol-sub">' + v.sub + '</p>' +
+        '<div class="vol-meta">' + v.meta + '</div>' +
+        '<div class="vol-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="vol-cta"><span>进入分册</span><span>→</span></div>' +
+      '</a>';
+    }).join('');
+    document.getElementById('vol-grid').innerHTML = html;
+    document.getElementById('total-progress').textContent = sumDone + ' / ' + sumTotal + ' 讲';
+  }
+  renderGrid();
+  window.addEventListener('focus', renderGrid);
+})();
+</script>
+</body>
+</html>
